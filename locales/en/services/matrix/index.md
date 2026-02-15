@@ -43,13 +43,12 @@ You can mix and match as many rooms as you wish:
 
 **Note:** If no user and/or password is specified, then the matrix registration process is invoked. The matrix servers actually allow this (if enabled to do so in their configuration) to connect as a temporary user with/without a password and/or user-name. Under normal circumstances you should probably always supply a **{user}** and **{password}**.
 
-**Note:** Federated rooms identifiers are fully supported by Apprise. If no hostname is found in the _{room_id}_ and/or _{room_alias}_ entries specified, then apprise automatically uses the hostname returned to it (internally) upon login. For example, assume the following url: <br/>`matrix://user:pass@localhost/#room/#room:example.com/!abc123/!def456:example.com`:
+**Note:** Federated room identifiers are fully supported by Apprise.
 
-- **#room** is internally interpreted as **#room:localhost** before it is accessed.
-- **#room:example.com** is not altered and is directly notified as such
-- **!abc123** is internally interpreted as **!abc123:localhost**
-- **!def456:example.com** is not altered and is directly notified as such
+- Room aliases that omit the `:homeserver` segment are always expanded using the authenticated home server. For example, `#room` becomes `#room:example.com`.
+- Room IDs are expanded the same way by default. For example, `!abc123` becomes `!abc123:example.com`.
 
+If you run into a server or reverse-proxy that rejects `!room_id:homeserver` when joining, you can disable this behaviour with `?hsreq=no`. When disabled, Apprise will try the canonical form first and then fall back to the raw `!room_id` join attempt for compatibility.
 When you specify the **?mode=** argument you immediately shift entirely how this plugin works and the syntax becomes:
 
 - `matrix://{user}:{token}@{hostname}?mode=matrix`
@@ -76,8 +75,9 @@ You can also just use the t2bot URL as they share it with you from their website
 | password            | No       | The password to authenticate (and/or register) with the matrix server                                                                                                                                                                                                                                         |
 | port                | No       | The server port Matrix is listening on. By default **matrixs://** uses a secure port port of **443** while **matrix://** uses port **80**.                                                                                                                                                                    |
 | room_alias          | No       | The room alias you wish to join (if not there already) and broadcast your notification. For ambiguity purposes _you should_ prefix these locations with a pound/hashtag symbol **#** although it is not required.                                                                                             |
-| room_id             | No       | The room id you wish to join (if not there already) and broadcast your notification. For ambiguity purposes, _you MUST_ prefix these locations with a exclamation symbol **!** (_otherwise it is interpreted as a room_alias instead_)                                                                        |
-| thumbnail           | No       | Displays an image before each notification is sent that identifies the notification type (warning, info, error, success). By default this option is set to **False**.                                                                                                                                         |
+| room_id             | No       | The room id you wish to join (if not there already) and broadcast your notification. For ambiguity purposes, _you MUST_ prefix these locations with an exclamation symbol **!** (otherwise it is interpreted as a room_alias).                                                                                |
+| hsreq               | No       | Controls whether Apprise requires a `:homeserver` suffix on room IDs. Default is **Yes** (legacy behaviour). Set to **No** to allow a raw `!room_id` join fallback for non-standard servers or proxies.                                                                                                       |
+| image               | No       | Displays an icon image before each notification that identifies the notification type (warning, info, error, success). By default this option is set to **False**.                                                                                                                                            |
 | mode                | No       | This is optional and allows you to specify a webhook mode instead. Setting this to **matrix** or **slack** allows you to leverage [this webhook service](https://matrix.org/docs/projects/bot/matrix-webhook.html) instead of directly communicating with the matrix server. By default no webhooks are used. |
 | msgtype             | No       | This is optional and allows you to specify a Matrix message type to use. Possible options are **text** and **notice**. By default all messages are sent as **text**.                                                                                                                                          |
 | version             | No       | Optionally over-ride the API version of matrix to use. Possible values are _2_ and _3_. By default the version is set to **3**.                                                                                                                                                                               |
